@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – Control de Gastos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/X.PagedList/9.1.2/X.PagedList.mvc.css" />
+    <link rel="stylesheet" href="~/css/app.css" />
+    <style>
+        @@keyframes shrink { from { width:100%; } to { width:0%; } }
+    </style>
+</head>
+<body>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-wallet me-2" style="color:var(--primary)"></i>Control<span>Gastos</span>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-section">Principal</div>
+            <a class="nav-link" href="/">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+            <div class="nav-section">Gestión</div>
+            <a class="nav-link" href="/Categorias">
+                <i class="fas fa-tags"></i> Categorías
+            </a>
+            <a class="nav-link" href="/Transacciones">
+                <i class="fas fa-exchange-alt"></i> Transacciones
+            </a>
+            <a class="nav-link" href="/Transacciones/Create">
+                <i class="fas fa-plus-circle"></i> Nueva Transacción
+            </a>
+        </div>
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="avatar">@User.Identity.Name?.Substring(0,1).ToUpper()</div>
+                <div style="overflow:hidden">
+                    <div style="color:rgba(255,255,255,0.8);font-size:0.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@User.Identity.Name</div>
+                </div>
+            </div>
+            <form method="post" action="/Account/Logout">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-light btn-sm w-100" style="font-size:0.78rem">
+                    <i class="fas fa-sign-out-alt me-1"></i> Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main-content">
+        <div class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm d-md-none" onclick="toggleSidebar()" style="color:rgba(255,255,255,0.7)">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h4>@(ViewData["Title"] ?? "Dashboard")</h4>
+            </div>
+            <div class="user-badge">
+                <i class="fas fa-calendar-alt" style="color:var(--primary)"></i>
+                <span>@DateTime.Now.ToString("dddd, d MMMM yyyy", new System.Globalization.CultureInfo("es-PE"))</span>
+            </div>
+        </div>
+
+        @RenderBody()
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+
+<!-- Toast container -->
+<div id="toastContainer" class="toast-container"></div>
+
+@if (TempData["Exito"] != null)
+{
+    <script>document.addEventListener('DOMContentLoaded',()=>showToast('@Html.Raw(TempData["Exito"])','success'));</script>
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.20.0/jquery.validate.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/js/app.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

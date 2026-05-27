@@ -1,0 +1,164 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var balance    = (decimal)ViewBag.Balance;
+    var ingresosMes = (decimal)ViewBag.IngresosMes;
+    var gastosMes   = (decimal)ViewBag.GastosMes;
+    var labels     = ViewBag.ChartLabels as string ?? "[]";
+    var data       = ViewBag.ChartData as string ?? "[]";
+    var ultimas    = ViewBag.UltimasTransacciones as IEnumerable<ControlGastos.Domain.Entities.Transaccion> ?? new List<ControlGastos.Domain.Entities.Transaccion>();
+}
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-card balance">
+            <div class="stat-label">Balance Total</div>
+            <div class="stat-value">S/ @balance.ToString("N2")</div>
+            <i class="fas fa-wallet stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-card ingreso">
+            <div class="stat-label">Ingresos del Mes</div>
+            <div class="stat-value">S/ @ingresosMes.ToString("N2")</div>
+            <i class="fas fa-arrow-up stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-card gasto">
+            <div class="stat-label">Gastos del Mes</div>
+            <div class="stat-value">S/ @gastosMes.ToString("N2")</div>
+            <i class="fas fa-arrow-down stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card stat-card trans" style="background:linear-gradient(135deg,#6c63ff,#a78bfa)">
+            <div class="stat-label">Saldo Mes</div>
+            <div class="stat-value">S/ @((ingresosMes - gastosMes).ToString("N2"))</div>
+            <i class="fas fa-chart-line stat-icon"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Pie Chart -->
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <div class="section-title"><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Gastos por Categoría</div>
+            @if (data == "[]" || data == "[]")
+            {
+                <div class="empty-state">
+                    <i class="fas fa-chart-pie"></i>
+                    <p>Sin datos de gastos este mes.<br/><a href="/Transacciones/Create" class="text-primary">Registra tu primera transacción</a></p>
+                </div>
+            }
+            else
+            {
+                <canvas id="pieChart" style="max-height:320px"></canvas>
+            }
+        </div>
+    </div>
+
+    <!-- Últimas transacciones -->
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="section-title mb-0"><i class="fas fa-history" style="color:var(--secondary)"></i> Últimas Transacciones</div>
+                <a href="/Transacciones" class="btn btn-sm btn-primary px-3">Ver todas</a>
+            </div>
+            @if (!ultimas.Any())
+            {
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>Aún no hay transacciones registradas.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Categoría</th>
+                                <th>Descripción</th>
+                                <th>Fecha</th>
+                                <th class="text-end">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var t in ultimas)
+                        {
+                            var esIngreso = t.Categoria?.Tipo == TipoCategoria.Ingreso;
+                            <tr>
+                                <td>
+                                    <span class="@(esIngreso ? "badge-ingreso" : "badge-gasto")">
+                                        @t.Categoria?.Nombre
+                                    </span>
+                                </td>
+                                <td style="color:rgba(255,255,255,0.6);font-size:0.85rem">@(string.IsNullOrEmpty(t.Descripcion) ? "—" : t.Descripcion)</td>
+                                <td style="font-size:0.83rem;color:rgba(255,255,255,0.5)">@t.Fecha.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end fw-bold" style="color:@(esIngreso ? "#06d6a0" : "#ef476f")">
+                                    @(esIngreso ? "+" : "−")S/ @t.Monto.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mt-2">
+    <div class="col-12">
+        <div class="card p-4">
+            <div class="section-title"><i class="fas fa-bolt" style="color:var(--warning)"></i> Acciones Rápidas</div>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="/Transacciones/Create" class="btn btn-primary px-4">
+                    <i class="fas fa-plus me-2"></i>Nueva Transacción
+                </a>
+                <a href="/Categorias/Create" class="btn btn-success px-4">
+                    <i class="fas fa-tag me-2"></i>Nueva Categoría
+                </a>
+                <a href="/Transacciones" class="btn btn-outline-light px-4">
+                    <i class="fas fa-list me-2"></i>Ver Historial
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function(){
+    const canvas = document.getElementById('pieChart');
+    if (!canvas) return;
+    const labels = @Html.Raw(labels);
+    const data   = @Html.Raw(data);
+    const colors = ['#6c63ff','#ef476f','#06d6a0','#ffd166','#f72585','#4cc9f0','#a78bfa','#fb923c'];
+    new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels,
+            datasets: [{ data, backgroundColor: colors.slice(0, data.length), borderWidth: 0, hoverOffset: 8 }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: 'rgba(255,255,255,0.7)', padding: 14, font: { size: 12 } } },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` S/ ${ctx.parsed.toLocaleString('es-PE',{minimumFractionDigits:2})}`
+                    }
+                }
+            },
+            cutout: '62%',
+            animation: { animateScale: true, duration: 800 }
+        }
+    });
+})();
+</script>
+}

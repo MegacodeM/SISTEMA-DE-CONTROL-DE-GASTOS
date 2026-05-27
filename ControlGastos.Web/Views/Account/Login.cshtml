@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = "_Layout";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="text-center mb-4">
+            <div class="auth-logo">💰</div>
+            <h2 style="color:#fff;font-weight:700;font-size:1.6rem">ControlGastos</h2>
+            <p style="color:rgba(255,255,255,0.4);font-size:0.875rem">Gestiona tus finanzas personales</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert" style="background:rgba(239,71,111,0.15);border:1px solid rgba(239,71,111,0.3);border-radius:10px;color:#ef476f;font-size:0.875rem;padding:12px 16px;margin-bottom:16px">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <span>@e.ErrorMessage</span>
+                }
+            </div>
+        }
+
+        <form method="post" action="/Account/Login">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div class="mb-3">
+                <label class="form-label">Correo electrónico</label>
+                <input type="email" name="email" class="form-control" placeholder="tu@correo.com" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+            </div>
+            <div class="form-check mb-4" style="color:rgba(255,255,255,0.6);font-size:0.875rem">
+                <input class="form-check-input" type="checkbox" name="recordarme" id="recuerdame" />
+                <label class="form-check-label" for="recuerdame">Recordarme</label>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3" style="font-size:0.95rem">
+                <i class="fas fa-sign-in-alt me-2"></i>Ingresar
+            </button>
+        </form>
+
+        <div class="text-center" style="color:rgba(255,255,255,0.45);font-size:0.85rem">
+            ¿No tienes cuenta?
+            <a href="/Account/Register" style="color:var(--primary);text-decoration:none;font-weight:600">Regístrate aquí</a>
+        </div>
+
+        <div class="mt-4 p-3" style="background:rgba(108,99,255,0.1);border-radius:10px;border:1px solid rgba(108,99,255,0.2)">
+            <p style="color:rgba(255,255,255,0.5);font-size:0.78rem;margin:0;text-align:center">
+                <i class="fas fa-info-circle me-1" style="color:var(--primary)"></i>
+                Demo: <strong style="color:rgba(255,255,255,0.7)">demo@controlgastos.com</strong> / <strong style="color:rgba(255,255,255,0.7)">Demo@123456</strong>
+            </p>
+        </div>
+    </div>
+</div>

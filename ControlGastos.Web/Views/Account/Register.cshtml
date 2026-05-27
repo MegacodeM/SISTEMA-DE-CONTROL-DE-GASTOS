@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Crear Cuenta";
+    Layout = "_Layout";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="text-center mb-4">
+            <div class="auth-logo">📊</div>
+            <h2 style="color:#fff;font-weight:700;font-size:1.6rem">Crear Cuenta</h2>
+            <p style="color:rgba(255,255,255,0.4);font-size:0.875rem">Únete y controla tus finanzas</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert" style="background:rgba(239,71,111,0.15);border:1px solid rgba(239,71,111,0.3);border-radius:10px;color:#ef476f;font-size:0.875rem;padding:12px 16px;margin-bottom:16px">
+                @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div><i class="fas fa-times-circle me-1"></i>@e.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form method="post" action="/Account/Register">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label">Nombre completo</label>
+                <input type="text" name="nombre" class="form-control" placeholder="Juan Pérez" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Correo electrónico</label>
+                <input type="email" name="email" class="form-control" placeholder="tu@correo.com" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-control" placeholder="Mínimo 6 caracteres" required />
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Confirmar contraseña</label>
+                <input type="password" name="confirmar" class="form-control" placeholder="Repite la contraseña" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                <i class="fas fa-user-plus me-2"></i>Crear Cuenta
+            </button>
+        </form>
+
+        <div class="text-center" style="color:rgba(255,255,255,0.45);font-size:0.85rem">
+            ¿Ya tienes cuenta?
+            <a href="/Account/Login" style="color:var(--primary);text-decoration:none;font-weight:600">Inicia sesión</a>
+        </div>
+    </div>
+</div>
